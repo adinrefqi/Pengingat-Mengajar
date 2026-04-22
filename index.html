@@ -522,7 +522,7 @@
                 // Custom sort by day order then time
                 schedules.sort((a,b) => {
                     if(dayOrder[a.day] !== dayOrder[b.day]) return dayOrder[a.day] - dayOrder[b.day];
-                    return a.timeStart.localeCompare(b.timeStart);
+                    return a.timestart.localeCompare(b.timestart);
                 });
 
                 if (schedules.length === 0) {
@@ -533,7 +533,7 @@
                 schedulesList.innerHTML = schedules.map(sched => `
                     <div class="schedule-card">
                         <div class="card-info">
-                            <span class="badge-time">📆 ${sched.day}, ${sched.timeStart} - ${sched.timeEnd}</span>
+                            <span class="badge-time">📆 ${sched.day}, ${sched.timestart} - ${sched.timeend}</span>
                             <h3>${sched.name}</h3>
                             <div class="card-details">
                                 <span>📚 <b>Mapel:</b> ${sched.subject}</span>
@@ -598,8 +598,8 @@
                     subject: document.getElementById('subject').value.trim(),
                     school: document.getElementById('school').value.trim(),
                     day: document.getElementById('day').value,
-                    timeStart: document.getElementById('timeStart').value,
-                    timeEnd: document.getElementById('timeEnd').value
+                    timestart: document.getElementById('timeStart').value,
+                    timeend: document.getElementById('timeEnd').value
                 };
 
                 let response;
@@ -629,8 +629,8 @@
                     document.getElementById('subject').value = sched.subject;
                     document.getElementById('school').value = sched.school;
                     document.getElementById('day').value = sched.day;
-                    document.getElementById('timeStart').value = sched.timeStart;
-                    document.getElementById('timeEnd').value = sched.timeEnd;
+                    document.getElementById('timeStart').value = sched.timestart;
+                    document.getElementById('timeEnd').value = sched.timeend;
                     document.getElementById('modalTitle').innerText = 'Edit Jadwal';
                     openModal('formModal');
                 }

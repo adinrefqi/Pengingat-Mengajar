@@ -32,7 +32,7 @@ export default async function handler(req, res) {
     .from('schedules')
     .select('*')
     .eq('day', currentDayName)
-    .eq('timeStart', targetTimeStr);
+    .eq('timestart', targetTimeStr);
 
   if (error) {
     console.error('Supabase Error:', error);
@@ -48,7 +48,7 @@ export default async function handler(req, res) {
       continue;
     }
 
-    const message = `*Pengingat Mengajar*\n\nYth. ${sched.name},\nmemiliki jadwal mengajar pada:\n\nHari           : ${sched.day}\nTanggal        : ${now.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'})}\nMapel          : ${sched.subject}\nJam Mulai      : ${sched.timeStart}\nJam Selesai    : ${sched.timeEnd}\nKelas          : ${sched.school}\n\nPesan ini dikirim otomatis via Pengingat Mengajar. Mohon hadir tepat waktu. Terima Kasih`;
+    const message = `*Pengingat Mengajar*\n\nYth. ${sched.name},\nmemiliki jadwal mengajar pada:\n\nHari           : ${sched.day}\nTanggal        : ${now.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'})}\nMapel          : ${sched.subject}\nJam Mulai      : ${sched.timestart}\nJam Selesai    : ${sched.timeend}\nKelas          : ${sched.school}\n\nPesan ini dikirim otomatis via Pengingat Mengajar. Mohon hadir tepat waktu. Terima Kasih`;
 
     try {
       const response = await fetch('https://api.fonnte.com/send', {
