@@ -125,6 +125,19 @@
         }
         .btn-edit:hover { background: rgba(255, 255, 255, 0.2); }
 
+        .btn-test {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+        .btn-test:hover { background: #059669; transform: translateY(-1px); }
+
         /* Tabs Selection */
         .tabs {
             display: flex;
@@ -463,8 +476,8 @@
             let historyLogs = JSON.parse(localStorage.getItem('historyLogs')) || [];
             
             const initSupabase = () => {
-                const url = localStorage.getItem('supabaseUrl');
-                const key = localStorage.getItem('supabaseAnonKey');
+                const url = localStorage.getItem('supabaseUrl') || 'https://hpuilrdjwcjoksisddsj.supabase.co';
+                const key = localStorage.getItem('supabaseAnonKey') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwdWlscmRqd2Nqb2tzaXNkZHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4NDAwNzEsImV4cCI6MjA5MjQxNjA3MX0.4dnpQ8m5_91_OLplTvp1h5qiz7cEjqJbidaZ049U8Sk';
                 if (url && key) {
                     supabaseClient = supabase.createClient(url, key);
                     return true;
@@ -543,6 +556,7 @@
                             </div>
                         </div>
                         <div class="card-actions">
+                            <button class="btn-test" onclick="testSend(${sched.id})">Uji Kirim</button>
                             <button class="btn-edit" onclick="editSchedule(${sched.id})">Edit</button>
                             <button class="btn-danger" onclick="deleteSchedule(${sched.id})">Hapus</button>
                         </div>
@@ -636,6 +650,60 @@
                 }
             };
 
+            // Test Send Notification
+            window.testSend = async (id) => {
+                const sched = schedules.find(s => s.id == id);
+                if (!sched) return;
+
+                const apiKey = localStorage.getItem('fonnteApiKey');
+                if (!apiKey) {
+                    showToast('API Key Fonnte belum diatur di Pengaturan!', true);
+                    return;
+                }
+
+                if (!confirm(`Kirim pesan uji ke ${sched.name} (${sched.whatsapp})?`)) return;
+
+                showToast('Mengirim pesan uji...');
+
+                const message = `Halo Bapak/Ibu ${sched.name}, ini adalah pesan uji dari Sistem Pengingat Mengajar.\n\nJadwal Anda: ${sched.day}, ${sched.timestart} - ${sched.timeend}\nMapel: ${sched.subject}\nKelas: ${sched.school}`;
+
+                try {
+                    const response = await fetch('https://api.fonnte.com/send', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': apiKey
+                        },
+                        body: new URLSearchParams({
+                            target: sched.whatsapp,
+                            message: message
+                        })
+                    });
+
+                    const result = await response.json();
+                    if (result.status) {
+                        showToast('Pesan uji berhasil dikirim!');
+                        
+                        // Add to history
+                        const now = new Date();
+                        const log = {
+                            id: Date.now(),
+                            name: sched.name,
+                            whatsapp: sched.whatsapp,
+                            subject: sched.subject,
+                            date: now.toLocaleDateString('id-ID'),
+                            time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                        };
+                        historyLogs.unshift(log);
+                        localStorage.setItem('historyLogs', JSON.stringify(historyLogs));
+                        renderHistory();
+                    } else {
+                        showToast('Gagal mengirim: ' + (result.reason || 'Terjadi kesalahan'), true);
+                    }
+                } catch (err) {
+                    showToast('Kesalahan koneksi: ' + err.message, true);
+                }
+            };
+
             // Delete Schedule
             window.deleteSchedule = async (id) => {
                 if(confirm('Hapus jadwal ini dari database?')) {
@@ -651,8 +719,8 @@
 
             // Settings Modal & Persistence
             document.getElementById('settingsBtn').addEventListener('click', () => {
-                document.getElementById('supabaseUrl').value = localStorage.getItem('supabaseUrl') || '';
-                document.getElementById('supabaseAnonKey').value = localStorage.getItem('supabaseAnonKey') || '';
+                document.getElementById('supabaseUrl').value = localStorage.getItem('supabaseUrl') || 'https://hpuilrdjwcjoksisddsj.supabase.co';
+                document.getElementById('supabaseAnonKey').value = localStorage.getItem('supabaseAnonKey') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwdWlscmRqd2Nqb2tzaXNkZHNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4NDAwNzEsImV4cCI6MjA5MjQxNjA3MX0.4dnpQ8m5_91_OLplTvp1h5qiz7cEjqJbidaZ049U8Sk';
                 document.getElementById('fonnteApiKey').value = localStorage.getItem('fonnteApiKey') || '';
                 document.getElementById('reminderMinutes').value = localStorage.getItem('reminderMinutes') || 15;
                 openModal('settingsModal');
